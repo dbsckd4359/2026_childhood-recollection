@@ -1,11 +1,17 @@
 //import { initThemaStorage, apiSearchThema, apiSaveThema, apiDeleteThema } from './themaStorage.js';
 
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-/*2026.10.19 
-커스텀 테마 적용시 배경암전 오류
+/*2026.10.19 | 2026.11.04
+커스텀 테마 적용시 배경암전 오류 ✓
+fog값 infinity적용 후, 근본적인night암전에 대해 lamplighting 고정값 설정 후 해결
+
+추후 커스텀 적용값에 대해 다시 수정 할 경우를 생각해 현재값을 업데이트 할 수 있는 변수를 테마 속성에 대입 ex)currmat
+
 환경제어(rain)클릭 후 프리셋을 통한 테마 전환 시 배경lighting, 램프lighting 적용 오류 
+
+환경과 함께 테마 커스터마이징 후 적용 시 활성화 유지가 아닌 해당 테마에 대한 고유한 속성으로 추가
 */
-         
+
 
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
@@ -107,11 +113,19 @@ let curr_amb_R = 0;
 let curr_amb_G = 0;
 let curr_amb_B = 0;
 
+//=====utility space=====
 //rain toggle
-var rainProgram;
+var ecProgram;
 let rainFlug = false;
+let snowFlug = false;
+let EcFlug = false; //환경제어 플러그
 let rainViewMatrix;
-let rainEyePos = vec3(0,5,0);
+let rainEyePos = vec3(0, 5, 0);
+let EC_flugLoc;
+let ctrlFlug;
+//thema reset
+let resetThemeType; 
+
 //let eye02 = vec3(0, 5, 0), at02 = vec3(0, 0, 0), cameraVec02 = vec3(0, -0.4472, -0.8944);
 
 let themaType; //테마타입 구분
@@ -188,23 +202,30 @@ await loadOBJModel("models/siren.obj");
 
 init();
 render();
-rainRender();
-function rainRender(timestamp){
-    if(rainFlug){
-       // console.log("ranning!!");
-        gl.useProgram(rainProgram);
-          var viewMatLoc3 = gl.getUniformLocation(rainProgram,"viewMat");
-    gl.uniformMatrix4fv(viewMatLoc3, false, flatten(viewMatrix)); 
+EcRender();
+function EcRender(timestamp) {
+   if (rainFlug || snowFlug) {
+        // console.log("ranning!!");
+        gl.useProgram( ecProgram);
+        var viewMatLoc3 = gl.getUniformLocation( ecProgram, "viewMat");
+        gl.uniformMatrix4fv(viewMatLoc3, false, flatten(viewMatrix));
 
-     var projMatLoc3 = gl.getUniformLocation(rainProgram,"projMat");
-    gl.uniformMatrix4fv(projMatLoc3, false,flatten(projectMatrix)); 
+        var projMatLoc3 = gl.getUniformLocation( ecProgram, "projMat");
+        gl.uniformMatrix4fv(projMatLoc3, false, flatten(projectMatrix));
+        if (ctrlFlug) {//snow
+           
+            gl.uniform4f(gl.getUniformLocation( ecProgram, "ControlColor"), 1.0, 1.0, 1.0, 0.4);
+            gl.uniform1f(gl.getUniformLocation( ecProgram, "time"), timestamp * 0.0004);
+        } else {
+             
+            gl.uniform4f(gl.getUniformLocation( ecProgram, "ControlColor"), 0.7, 0.8, 4.0, 0.4);
+            gl.uniform1f(gl.getUniformLocation( ecProgram, "time"), timestamp * 0.001);
+        }
 
-        gl.uniform4f(gl.getUniformLocation(rainProgram,"rainColor"),0.7, 0.8, 4.0, 0.4);
-        gl.uniform1f(gl.getUniformLocation(rainProgram ,"time"), timestamp * 0.001);
-        gl.drawArrays(gl.POINTS,0, rainVertCount);
+        gl.drawArrays(gl.POINTS, 0, rainVertCount);
     }
-    requestAnimationFrame(rainRender);
-   }
+    requestAnimationFrame(EcRender);
+}
 
 function init() {
     var canvas = document.getElementById('glCanvas');
@@ -249,7 +270,7 @@ function init() {
     worldMatrix = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     worldMatLoc1 = gl.getUniformLocation(program1, "worldMat");
     gl.uniformMatrix4fv(worldMatLoc1, false, worldMatrix);
-    
+
     viewMatrix = lookAt(eye, at, vec3(0, 1, 0));
     viewMatLoc1 = gl.getUniformLocation(program1, "viewMat");
     gl.uniformMatrix4fv(viewMatLoc1, false, flatten(viewMatrix));
@@ -522,9 +543,9 @@ function init() {
         gl.uniform1i(lamp_light_FlugLoc, 0);
         night_Flug = false;
         gl.clearColor(0.65, 0.85, 1.0, 1.0);
-        gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
-       gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
-        gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0.65, 0.85, 1.0);
+        // gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
+        //  gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
+        //  gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0.65, 0.85, 1.0);
         gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), 1.0, 1.0, 1.0);
         gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), 0.2, 0.25, 0.3);
 
@@ -536,7 +557,7 @@ function init() {
         $sunset_box.style.opacity = `0.2`;
         $night_box.style.opacity = `0.2`;
         themaType = "morning";
-
+  resetThemeType = "morning";
 
 
     });
@@ -597,9 +618,9 @@ function init() {
         gl.uniform1i(lamp_light_FlugLoc, 0);
         night_Flug = false;
         gl.clearColor(0.62, 0.48, 0.32, 1.0);
-        gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
-        gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
-       gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0.62, 0.48, 0.32);
+        //    gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
+        //   gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
+        //  gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0.62, 0.48, 0.32);
         gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), 0.65, 0.35, 0.15);
         gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), 0.3, 0.15, 0.2);
         gl.uniform1f(matShLoc1, 1);
@@ -610,7 +631,7 @@ function init() {
         $night_box.style.opacity = `0.2`;
         $morning_box.style.opacity = "0.2";
         themaType = "sunset";
-
+  resetThemeType = "sunset";
 
 
     });
@@ -658,9 +679,9 @@ function init() {
         gl.uniform1i(lamp_light_FlugLoc, 1);
         night_Flug = true;
 
-         gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
-         gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
-         gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0.05, 0.05, 0.12);
+        //   gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
+        //  gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
+        //   gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0.05, 0.05, 0.12);
         gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), 1, 1, 1);
         gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), 0.02, 0.02, 0.05);
         gl.uniform1f(matShLoc02, 10);
@@ -670,6 +691,7 @@ function init() {
         $sunset_box.style.opacity = `0.2`;
         $morning_box.style.opacity = "0.2";
         themaType = "night";
+        resetThemeType = "night";
 
 
     });
@@ -950,41 +972,66 @@ function init() {
         }
     });
     //========================================================================================
-    //환경 제어(rain)
-  
- rainProgram = initShaders(gl,"./shaders/rain_vert.glsl","./shaders/rain_frag.glsl");
-     gl.useProgram(rainProgram);
-     let rainData = initRain();
-        var vbufferId03 = gl.createBuffer();
+    //환경 제어:rain,snow
+
+     ecProgram = initShaders(gl, "./shaders/ec_vert.glsl", "./shaders/ec_frag.glsl");
+    gl.useProgram(  ecProgram);
+    let rainData = initRain();
+    var vbufferId03 = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbufferId03);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(rainData), gl.STATIC_DRAW);
-    
+
     //let  rainViewMatrix = lookAt(vec3(0,5,0), at, vec3(0, 1, 0));
-     gl.enableVertexAttribArray(3);//셰이더파일은 독립적이지 않나?
-     gl.vertexAttribPointer(3,3,gl.FLOAT, false,16,0);
-     
-     gl.enableVertexAttribArray(4);
-    gl.vertexAttribPointer(4,1, gl.FLOAT, false, 16,12);
+    gl.enableVertexAttribArray(3);//셰이더파일은 독립적이지 않나?
+    gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 16, 0);
 
-    var worldMatLoc3 = gl.getUniformLocation(rainProgram,"worldMat");
-    gl.uniformMatrix4fv(worldMatLoc3, false, worldMatrix); 
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 16, 12);
 
-   // let rainViewMatrix = lookAt(rainEyePos, at02, vec3(0,0,0));
-     var viewMatLoc3 = gl.getUniformLocation(rainProgram,"viewMat");
-    gl.uniformMatrix4fv(viewMatLoc3, false, flatten(viewMatrix)); 
+    var worldMatLoc3 = gl.getUniformLocation(  ecProgram, "worldMat");
+    gl.uniformMatrix4fv(worldMatLoc3, false, worldMatrix);
 
-     var projMatLoc3 = gl.getUniformLocation(rainProgram,"projMat");
-    gl.uniformMatrix4fv(projMatLoc3, false,flatten(projectMatrix)); 
+    // let rainViewMatrix = lookAt(rainEyePos, at02, vec3(0,0,0));
+    var viewMatLoc3 = gl.getUniformLocation(  ecProgram, "viewMat");
+    gl.uniformMatrix4fv(viewMatLoc3, false, flatten(viewMatrix));
 
+    var projMatLoc3 = gl.getUniformLocation(  ecProgram, "projMat");
+    gl.uniformMatrix4fv(projMatLoc3, false, flatten(projectMatrix));
+
+
+    gl.uniform3fv(gl.getUniformLocation(  ecProgram, "rainPos"), rainEyePos);
+    gl.uniform1f(gl.getUniformLocation(  ecProgram, "FallHeight"), 30.0);
+
+     EC_flugLoc = gl.getUniformLocation(  ecProgram, "ControlFlug");
+    /*
+    case test
+    1. rain snow rain snow | snow rain snow rain
+    2. rain rain snow rain
+    3. snow snow rain snow
+    4. rain rain rain rain | snow snow snow snow
+    */
+     document.querySelector(".rain-btn").addEventListener(`click`, e => {
+          snowFlug = false;
+       ctrlFlug = false;
+       EC_uniforms(ctrlFlug);
+         rainFlug =!rainFlug;
+      
+    });
+
+    document.querySelector(".snow-btn").addEventListener(`click`, e => {
+
+         rainFlug = false;
+        ctrlFlug = true;
+       EC_uniforms(ctrlFlug);
+         snowFlug = !snowFlug;
     
-    gl.uniform3fv(gl.getUniformLocation(rainProgram,"rainPos"),rainEyePos);
-    gl.uniform1f(gl.getUniformLocation(rainProgram,"FallHeight"),30.0);
+    });
+    function EC_uniforms(ctrlFlug){
+        gl.useProgram(  ecProgram);
+        ctrlFlug ?    gl.uniform1i(EC_flugLoc, 1) : gl.uniform1i(EC_flugLoc, 0);
+    }
 
-   document.querySelector(".rain-btn").addEventListener(`click`, e =>{
-        rainFlug = !rainFlug;
-   });
 
-  
 
     $choiseBtn.addEventListener(`click`, () => { //view translation
         //view transition func
@@ -1037,12 +1084,10 @@ function init() {
     //유틸영역 기능 분리함수
     function uility_search(e) {
         let searchStr = e.target.className.slice(8, 8 + 2);
-
+    
         switch (searchStr) {
             case "01": //thema reset
-
-            case "02": // all reset
-
+            
             case "03": {
                 $save_box.style.visibility = `visible`;
                 document.getElementById(`save-name-input`).focus();
@@ -1050,6 +1095,17 @@ function init() {
             }
 
         }
+    }
+
+    function resetThemeSearch(ThemeType) {
+
+        switch(ThemeType){
+         case "morning":{
+            
+         }
+        }
+
+
     }
 
 
@@ -1107,9 +1163,9 @@ function init() {
 
             if ($target_li) {
                 const target_id = $target_li.dataset.li;
-                const thema =  await apiSearchEle(target_id);
+                const thema = await apiSearchEle(target_id);
                 const [ele] = thema;
-                filThema(ele); 
+                filThema(ele);
             }
 
 
@@ -1117,14 +1173,34 @@ function init() {
         });
     });
 
-    function fogCheck(thema){ //fog 적용 분리
-       if(thema.value.fog.start != 0 || thema.value.fog.end != Infinity){
-           gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), thema.value.fog.start);
+    function fogCheck(thema) { //fog 적용 분리
+
+        if (thema.value.fog.start === 0 && thema.value.fog.end === 0) { //night도 안쓸수있지
+            console.log("thema is none fog Data");
+            gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 99998);
+            gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), Infinity);
+            gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 1, 1, 1);
+            return;
+
+        } else if (thema.value.fog.start != 0 && thema.value.fog.end === 0 || thema.value.fog.start === 0 && thema.value.fog.end != 0) {
+            if (theme.value.fog.start === 0) {
+                gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 0);
                 gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), thema.value.fog.end);
                 gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B);
-       }
-       
+                return;
+            }
+            gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), thema.value.fog.start);
+            gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), 0);
+            gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B);
+
+        }
+        //Object.entries(thema.value.fog).forEach( ele => ele.start === 0 ? (gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 0); 
+        //gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), thema.value.fog.end);) :
+        gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), thema.value.fog.start);
+        gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), thema.value.fog.end);
+        gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B);
     }
+
 
 
     function filThema(thema) {
@@ -1133,77 +1209,78 @@ function init() {
             console.log(`허용되지 않은 흐름입니다.`);
             return;
         }
-        //공통 제어
-    
-          document.querySelector(".fog-range01_start").setAttribute('value',thema.value.fog.start);
-                document.querySelector(".fog-range01_end").setAttribute('value',thema.value.fog.end);
-                document.querySelector(".fog-range02_R").setAttribute('value', thema.value.fog.color.R);
-                document.querySelector(".fog-range02_G").setAttribute('value', thema.value.fog.color.G);
-                document.querySelector(".fog-range02_B").setAttribute('value',  thema.value.fog.color.B);
 
         switch (thema.themaType) {
-            
+
             case "morning": {
-                $BtnMorning.click();
-               fogCheck(thema);
+                gl.uniform1i(lamp_light_FlugLoc, 0);
+                night_Flug = false;
                 gl.clearColor(...thema.value.clearColor);
-                gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff); 
-                      gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.srcAmbi); 
-                        gl.uniform3f(gl.getUniformLocation(program1, "matSpec"), ...thema.value.matSpecLoc1); 
-            
+                gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff);
+                gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.srcAmbi);
+                gl.uniform3f(gl.getUniformLocation(program1, "matSpec"), ...thema.value.matSpecLoc1);
+
                 gl.uniform3f(gl.getUniformLocation(program1, "lightDir"), thema.value.lightDir[0], thema.value.lightDir[1], thema.value.lightDir[2]);
                 gl.uniform1f(matShLoc1, thema.value.matsh);
 
                 document.querySelector(".light-rangeX").setAttribute('value', thema.value.lightDir[0]);
-                document.querySelector(".light-rangeY").setAttribute('value',  thema.value.lightDir[1]);
-                document.querySelector(".light-rangeZ").setAttribute('value',  thema.value.lightDir[2]);
-                
-                document.getElementById("shMat01").setAttribute('value',  thema.value.matsh);
-              themaType = "morning";
+                document.querySelector(".light-rangeY").setAttribute('value', thema.value.lightDir[1]);
+                document.querySelector(".light-rangeZ").setAttribute('value', thema.value.lightDir[2]);
+
+                document.getElementById("shMat01").setAttribute('value', thema.value.matsh);
+                fogCheck(thema);
+                $morning_box.style.opacity = "1";
+                $sunset_box.style.opacity = `0.2`;
+                $night_box.style.opacity = `0.2`;
+                themaType = "morning";
+
                 break;
             }
             case "sunset": {
-               $BtnSunset.click(); 
-              fogCheck(thema);
-             gl.clearColor(...thema.value.clearColor);
-                  gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff); 
-                     gl.uniform3f(gl.getUniformLocation(program1, "matSpec"), ...thema.value.matspec); 
-              gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.ambi);
+                gl.uniform1i(lamp_light_FlugLoc, 0);
+                night_Flug = false;
+                gl.clearColor(...thema.value.clearColor);
+                gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff);
+                gl.uniform3f(gl.getUniformLocation(program1, "matSpec"), ...thema.value.matspec);
+                gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.ambi);
                 gl.uniform1f(matShLoc1, thema.value.matsh);
-               document.querySelector(".sunset-amb_R").setAttribute('value', thema.value.ambi[0]);
-                document.querySelector(".sunset-amb_G").setAttribute('value',  thema.value.ambi[1]);
-                 document.querySelector(".sunset-amb_B").setAttribute('value',  thema.value.ambi[2]);
+                document.querySelector(".sunset-amb_R").setAttribute('value', thema.value.ambi[0]);
+                document.querySelector(".sunset-amb_G").setAttribute('value', thema.value.ambi[1]);
+                document.querySelector(".sunset-amb_B").setAttribute('value', thema.value.ambi[2]);
+
+                fogCheck(thema);
+                $sunset_box.style.opacity = `1`;
+                $night_box.style.opacity = `0.2`;
+                $morning_box.style.opacity = "0.2";
                 themaType = "sunset";
-                 break;
+
+                break;
             }
             case "night": {
-               $BtnNight.click();
-               fogCheck(thema);
-              gl.clearColor(...thema.value.clearColor); 
-                   gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff); 
-                     gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.srcAmbi); 
-                        gl.uniform1f(matShLoc1, thema.value.matsh);
-                        gl.uniform3fv(eyePosLoc02, flatten(thema.value.lampEyePos), 0);
+                gl.uniform1i(lamp_light_FlugLoc, 1);
+                night_Flug = true;
+                gl.clearColor(...thema.value.clearColor);
 
-               /*
-                const arr = [...Object.values(thema.value.fog.color)];
-                console.log(typeof(arr));
-                if(arr.forEach( value => value != 0)){
-                   gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), thema.value.fog.start);
-                gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), thema.value.fog.end);
-                gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B); 
-                 */ 
-            }
+                gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff);
+                gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.srcAmbi);
+                //  gl.uniform1f(matShLoc1, 1);
+                gl.uniform1f(matShLoc02, 10);
+                gl.uniform3fv(eyePosLoc02, flatten(thema.value.lampEyePos), 0);
 
+
+                document.getElementById("night-range01").setAttribute('value', thema.value.matsh);
+                fogCheck(thema);
+                $night_box.style.opacity = `1`;
+                $sunset_box.style.opacity = `0.2`;
+                $morning_box.style.opacity = "0.2";
                 themaType = "night";
-                
-                document.getElementById("night-range01").setAttribute('value',  thema.value.matsh);
                 break;
-            
-            default : 
-            console.log('존재하지 않는 테마입니다');
-            break;
+            }
+            default:
+                console.log('존재하지 않는 테마입니다');
+                break;
         }
+
 
     }
 
@@ -1266,11 +1343,11 @@ function init() {
 
         switch (thema) {
             case "morning": return {
-                clearColor : [0.65, 0.85, 1.0, 1.0],
+                clearColor: [0.65, 0.85, 1.0, 1.0],
                 lightDir: vec3(currX, currY, currZ),
-                srcDiff : [1.0,1.0,1.0],
-                srcAmbi : [0.2, 0.25, 0.3],
-                matSpecLoc1 :[0.2, 0.2, 0.2],
+                srcDiff: [1.0, 1.0, 1.0],
+                srcAmbi: [0.2, 0.25, 0.3],
+                matSpecLoc1: [0.2, 0.2, 0.2],
                 matsh: curr_shMat,
                 fog: {
                     start: currStart,
@@ -1284,12 +1361,12 @@ function init() {
             }
 
             case "sunset": return {
-                clearColor : [0.62, 0.48, 0.32, 1.0],
-                srcDiff : [ 0.65, 0.35, 0.15],
+                clearColor: [0.62, 0.48, 0.32, 1.0],
+                srcDiff: [0.65, 0.35, 0.15],
                 ambi: [curr_amb_R, curr_amb_G, curr_amb_B],
-                matsh :1,
-                matspec : [0,0,0], //
-              
+                matsh: 1,
+                matspec: [0, 0, 0], //
+
                 fog: {
                     start: currStart,
                     end: currEnd,
@@ -1302,11 +1379,11 @@ function init() {
             }
 
             case "night": return {
-                clearColor :  [0.05, 0.05, 0.12, 1.0],
-             srcDiff : [1, 1, 1],
-             srcAmbi :[0.02, 0.02, 0.05] ,
-             matsh: curr_shMat_night,
-             lampEyePos : vec3(0,5,0), //
+                clearColor: [0.05, 0.05, 0.12, 1.0],
+                srcDiff: [1, 1, 1],
+                srcAmbi: [0.02, 0.02, 0.05],
+                matsh: curr_shMat_night,
+                lampEyePos: vec3(0, 5, 0), //
                 fog: {
                     start: currStart,
                     end: currEnd,

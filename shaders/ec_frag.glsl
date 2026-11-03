@@ -3,10 +3,10 @@ precision mediump float;
 
 layout(location = 0) out vec4 fragColor;
 
-uniform vec4 rainColor;
+uniform vec4 ControlColor;
 void main() {
    
-    fragColor = rainColor;
+    fragColor = ControlColor;
 
   
 }

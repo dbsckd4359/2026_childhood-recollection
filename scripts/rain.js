@@ -11,12 +11,12 @@ function initRain(){
        
         rainArr[i*4 + 0] = (Math.random() - 0.5) * area;  
         rainArr[i*4 +1] =   Math.random() * area;
-         rainArr[i*4 +2] = (Math.random() - 0.5) * area;
+         rainArr[i*4 +2] = (Math.random() - 0.5) * area;  
           rainArr[i*4 +3] =15 + Math.random() * 10;  //낙하속도
           
        
          rainVertCount++;
     }
-    console.log("rain count:",rainVertCount);
+   // console.log("rain count:",rainVertCount);
     return  rainArr;
 }
