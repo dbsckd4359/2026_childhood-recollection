@@ -18,7 +18,7 @@
                     <button id="open-btn">></button>
                 </div>
           
-                <span id="title-free">테마 프리셋</span>
+                <span id="title-free">Theme Presets</span>
                 <div class="utility-space01">
                     <div class="reset-box">
                         <button class="tool-btn01">🔄thema reset</button>
@@ -28,18 +28,18 @@
                 
                 <div class="page02">
                     <div class="box-free ">
-                        <button class="menu Morning">☀️Morning</button>
+                        <button class="menu Morning">☀️morning</button>
                         <br>
-                        <button class="menu Sunset">🌄Sunset</button>
+                        <button class="menu Sunset">🌄sunset</button>
                         <br>
-                        <button class="menu Night">🌙Night</button>
+                        <button class="menu Night">🌙night</button>
                     </div>
                    
                 </div>
                
                 <div class="sidebar-scroll" >
 
-                    <span>환경 제어</span>
+                    <span>Environmental</span>
 
                     <div class="page03">
                         <div class="environment-box">
@@ -80,7 +80,7 @@
                     </div><!--page03-->
                  
 
-                    <span>morning</span>
+                    <span>Morning</span>
                     <div class="page03_morning">
                         <span>light direction </span>
                         <div> X: 0<input type="range" class="light-rangeX" min="0" max="30" value="15.0"
@@ -104,7 +104,7 @@
                     </div>
                   
 
-                    <span>sunset</span>
+                    <span>Sunset</span>
                     <div class="page04">
                         <span>Ambient</span>
                         <div>R: 0 <input type="range" class="sunset-amb_R" min="0" max="1" value="0" step="0.01">1</div>
@@ -118,7 +118,7 @@
                     </div>
                 
 
-                    <span>night</span>
+                    <span>Night</span>
                     <div class="page05">
                         <div class="night-Shmat">
                             <span>shiniess </span>
@@ -133,7 +133,7 @@
 
               
 
-                    <span>audio</span>
+                    <span>Audio</span>
                     <div class="page06">
                         <audio src="Audios/background_music.mp3" id="bgm-main" loop></audio>
                         <span id="bgm-text" style="text-align: center; "> volume</span>
@@ -145,10 +145,10 @@
                     </div>
                    
 
-                    <span>테마 저장소</span>
+                    <span>Theme Repository</span>
                     <div class="page07">
                         <div class="more-box"> <button class="more-btn">+</button></div>
-                        <div class="thema-head"><span id="thema-title">[저장된 목록]</span><span id="thema-cnt">(0)</span>
+                        <div class="thema-head"><span id="thema-title">[thema List]</span><span id="thema-cnt">(0)</span>
                         </div>
                         <!-- 템플릿 요소-->
                         <ul class="thema-box">
@@ -160,8 +160,8 @@
                                     <span  class = "title02">Date</span>
                                      </div>
                                     <div class="btn-li-before">
-                                        <button class="Theme-btn01">적용</button>
-                                        <button class="Theme-btn02">삭제</button>
+                                        <button class="Theme-btn01">save</button>
+                                        <button class="Theme-btn02">delete</button>
                                     </div>
                                 
                             </li>
@@ -186,7 +186,7 @@
             <button class="more-exit-btn">X</button>
         </div>
 
-        <div class="thema-head"><span id="thema-title">[저장된 목록]</span><span id="thema-cnt">(0)</span></div>
+        <div class="thema-head"><span id="thema-title">[thema List]</span><span id="thema-cnt">()</span></div>
         <ul class="thema-box02">
            
             <li class="thema-li">
@@ -200,8 +200,8 @@
                     </div>
 
                     <div class="btn-li">
-                        <button class="Theme-btn01">적용</button>
-                        <button class="Theme-btn02">삭제</button>
+                        <button class="Theme-btn01">save</button>
+                        <button class="Theme-btn02">delete</button>
                     </div>
                 </div>
 
@@ -253,6 +253,17 @@
         <button class="save-btn01">확인</button>
         <button class ="save-btn02">취소</button>
         </div>
+    </div>
+
+    <div class="only-reset-box">
+        <span id="reset-text-space">테마를 초기화 하시겠습니까?</span>
+       <div class = "reset-btn-box">
+            <button class="reset-btn01">확인</button>
+            <button class="reset-btn02">취소</button>
+         </div>
+         <div class ="curr-theme-space">
+            <span>현재 테마:<span id="curr-theme"></span></span>
+         </div>
     </div>
 
     <canvas id="glCanvas"></canvas>

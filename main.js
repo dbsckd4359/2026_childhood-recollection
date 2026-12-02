@@ -124,7 +124,7 @@ let rainEyePos = vec3(0, 5, 0);
 let EC_flugLoc;
 let ctrlFlug;
 //thema reset
-let resetThemeType; 
+let resetThemeType;
 
 //let eye02 = vec3(0, 5, 0), at02 = vec3(0, 0, 0), cameraVec02 = vec3(0, -0.4472, -0.8944);
 
@@ -204,22 +204,22 @@ init();
 render();
 EcRender();
 function EcRender(timestamp) {
-   if (rainFlug || snowFlug) {
+    if (rainFlug || snowFlug) {
         // console.log("ranning!!");
-        gl.useProgram( ecProgram);
-        var viewMatLoc3 = gl.getUniformLocation( ecProgram, "viewMat");
+        gl.useProgram(ecProgram);
+        var viewMatLoc3 = gl.getUniformLocation(ecProgram, "viewMat");
         gl.uniformMatrix4fv(viewMatLoc3, false, flatten(viewMatrix));
 
-        var projMatLoc3 = gl.getUniformLocation( ecProgram, "projMat");
+        var projMatLoc3 = gl.getUniformLocation(ecProgram, "projMat");
         gl.uniformMatrix4fv(projMatLoc3, false, flatten(projectMatrix));
         if (ctrlFlug) {//snow
-           
-            gl.uniform4f(gl.getUniformLocation( ecProgram, "ControlColor"), 1.0, 1.0, 1.0, 0.4);
-            gl.uniform1f(gl.getUniformLocation( ecProgram, "time"), timestamp * 0.0004);
+
+            gl.uniform4f(gl.getUniformLocation(ecProgram, "ControlColor"), 1.0, 1.0, 1.0, 0.4);
+            gl.uniform1f(gl.getUniformLocation(ecProgram, "time"), timestamp * 0.0004);
         } else {
-             
-            gl.uniform4f(gl.getUniformLocation( ecProgram, "ControlColor"), 0.7, 0.8, 4.0, 0.4);
-            gl.uniform1f(gl.getUniformLocation( ecProgram, "time"), timestamp * 0.001);
+
+            gl.uniform4f(gl.getUniformLocation(ecProgram, "ControlColor"), 0.7, 0.8, 4.0, 0.4);
+            gl.uniform1f(gl.getUniformLocation(ecProgram, "time"), timestamp * 0.001);
         }
 
         gl.drawArrays(gl.POINTS, 0, rainVertCount);
@@ -557,7 +557,7 @@ function init() {
         $sunset_box.style.opacity = `0.2`;
         $night_box.style.opacity = `0.2`;
         themaType = "morning";
-  resetThemeType = "morning";
+        resetThemeType = "morning";
 
 
     });
@@ -631,7 +631,7 @@ function init() {
         $night_box.style.opacity = `0.2`;
         $morning_box.style.opacity = "0.2";
         themaType = "sunset";
-  resetThemeType = "sunset";
+        resetThemeType = "sunset";
 
 
     });
@@ -833,6 +833,7 @@ function init() {
         //read Pixel
         const pixels = new Uint8Array(4);
         gl.readPixels(mouseX, mouseY, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        console.log(pixels);
         selectedObjectId = pixels[0];
         console.log("Picked ID: ", selectedObjectId);
 
@@ -974,8 +975,8 @@ function init() {
     //========================================================================================
     //환경 제어:rain,snow
 
-     ecProgram = initShaders(gl, "./shaders/ec_vert.glsl", "./shaders/ec_frag.glsl");
-    gl.useProgram(  ecProgram);
+    ecProgram = initShaders(gl, "./shaders/ec_vert.glsl", "./shaders/ec_frag.glsl");
+    gl.useProgram(ecProgram);
     let rainData = initRain();
     var vbufferId03 = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbufferId03);
@@ -988,21 +989,21 @@ function init() {
     gl.enableVertexAttribArray(4);
     gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 16, 12);
 
-    var worldMatLoc3 = gl.getUniformLocation(  ecProgram, "worldMat");
+    var worldMatLoc3 = gl.getUniformLocation(ecProgram, "worldMat");
     gl.uniformMatrix4fv(worldMatLoc3, false, worldMatrix);
 
     // let rainViewMatrix = lookAt(rainEyePos, at02, vec3(0,0,0));
-    var viewMatLoc3 = gl.getUniformLocation(  ecProgram, "viewMat");
+    var viewMatLoc3 = gl.getUniformLocation(ecProgram, "viewMat");
     gl.uniformMatrix4fv(viewMatLoc3, false, flatten(viewMatrix));
 
-    var projMatLoc3 = gl.getUniformLocation(  ecProgram, "projMat");
+    var projMatLoc3 = gl.getUniformLocation(ecProgram, "projMat");
     gl.uniformMatrix4fv(projMatLoc3, false, flatten(projectMatrix));
 
 
-    gl.uniform3fv(gl.getUniformLocation(  ecProgram, "rainPos"), rainEyePos);
-    gl.uniform1f(gl.getUniformLocation(  ecProgram, "FallHeight"), 30.0);
+    gl.uniform3fv(gl.getUniformLocation(ecProgram, "rainPos"), rainEyePos);
+    gl.uniform1f(gl.getUniformLocation(ecProgram, "FallHeight"), 30.0);
 
-     EC_flugLoc = gl.getUniformLocation(  ecProgram, "ControlFlug");
+    EC_flugLoc = gl.getUniformLocation(ecProgram, "ControlFlug");
     /*
     case test
     1. rain snow rain snow | snow rain snow rain
@@ -1010,25 +1011,25 @@ function init() {
     3. snow snow rain snow
     4. rain rain rain rain | snow snow snow snow
     */
-     document.querySelector(".rain-btn").addEventListener(`click`, e => {
-          snowFlug = false;
-       ctrlFlug = false;
-       EC_uniforms(ctrlFlug);
-         rainFlug =!rainFlug;
-      
+    document.querySelector(".rain-btn").addEventListener(`click`, e => {
+        snowFlug = false;
+        ctrlFlug = false;
+        EC_uniforms(ctrlFlug);
+        rainFlug = !rainFlug;
+
     });
 
     document.querySelector(".snow-btn").addEventListener(`click`, e => {
 
-         rainFlug = false;
+        rainFlug = false;
         ctrlFlug = true;
-       EC_uniforms(ctrlFlug);
-         snowFlug = !snowFlug;
-    
+        EC_uniforms(ctrlFlug);
+        snowFlug = !snowFlug;
+
     });
-    function EC_uniforms(ctrlFlug){
-        gl.useProgram(  ecProgram);
-        ctrlFlug ?    gl.uniform1i(EC_flugLoc, 1) : gl.uniform1i(EC_flugLoc, 0);
+    function EC_uniforms(ctrlFlug) {
+        gl.useProgram(ecProgram);
+        ctrlFlug ? gl.uniform1i(EC_flugLoc, 1) : gl.uniform1i(EC_flugLoc, 0);
     }
 
 
@@ -1072,23 +1073,46 @@ function init() {
         document.querySelector(`.normal-volume`).lastChild.textContent = `  ${$VolumeBar.value}`;
     });
 
-    //테마저장소 흐름요소
+
     const utility_list = document.querySelectorAll(`[class*="tool-btn"]`); //상단 유틸리티 
     utility_list.forEach(ele => {
         ele.addEventListener(`click`, e => {
             uility_search(e);
         })
     })
-    const $save_box = document.querySelector(`.save-box`);
+    const $save_box = document.querySelector(`.save-box`); 
+      const $reset_box = document.querySelector('.only-reset-box'); 
 
-    //유틸영역 기능 분리함수
+
+ //리셋버튼
+ const reset_btn_List = document.querySelectorAll(`[class*="reset-btn"]:not(.reset-btn-box)`);
+
+ reset_btn_List.forEach( ele => {ele.addEventListener( 'click' , e => resetCheck(e))});
+
+ function resetCheck(e){
+    let str = e.target.textContent;
+    if(str === "" || str === null){
+       console.log("테마 초기화 여부를 구별할 수 없습니다.");
+       return;
+    }
+
+    if(str === "확인"){
+        resetThemeSearch(themaType);
+   return;
+    }//취소
+    $reset_box.style.visibility = 'hidden';
+    
+}
     function uility_search(e) {
         let searchStr = e.target.className.slice(8, 8 + 2);
-    
+
         switch (searchStr) {
-            case "01": //thema reset
-            
-            case "03": {
+            case "01": {  //thema reset
+                //reset에 대한 확인 팝업창 활성화
+                $reset_box.style.visibility = 'visible';
+                break;
+            }
+            case "03": { //save
                 $save_box.style.visibility = `visible`;
                 document.getElementById(`save-name-input`).focus();
                 break;
@@ -1097,14 +1121,52 @@ function init() {
         }
     }
 
+//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>테마 리셋 이벤트처리
+    const themeDefaultSet = [
+    { morningDefault: { light_dir: [3, 3, 3], matsh: 300 } },
+    { sunsetDefault: { ambRGB: [0, 0, 0] } },
+    { nightDefault: { lampSh: 300 } }];
+    //프리셋 기반 테마 초기화
+    //이따 할 거
+    //  태그기반 value 값 초기화 및 curr값도 초기화 로직 구현
+    //  리셋팝업창 현재 테마 text추가
+    // 테마 프리셋마다 고유한 조작 이외의 테마 조작은 비활성화
     function resetThemeSearch(ThemeType) {
 
-        switch(ThemeType){
-         case "morning":{
+        switch (ThemeType) {
+        default:{
+              gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 0);
+            gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), 0 );
+            gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), 0, 0, 0);
             
-         }
-        }
+                document.querySelector("fog-range01_start").setAttribute('value',0 );
+                document.querySelector("fog-range01_end").setAttribute('value', 0);
 
+                const fogColor = document.querySelectorAll(`[class*="fog-range02"]`);
+                fogColor.forEach( ele  => ele.setAttribute`value`, 0);
+
+          }
+            case "morning": {
+                     gl.uniform3f(gl.getUniformLocation(program1, "lightDir"),...themeDefaultSet[0].morningDefault.light_dir);
+                gl.uniform1f(matShLoc1, thema.value.matsh);
+                document.querySelector(".light-rangeX").setAttribute('value', themeDefaultSet[0].morningDefault.light_dir[0]);
+                document.querySelector(".light-rangeY").setAttribute('value', themeDefaultSet[0].morningDefault.light_dir[1]);
+                document.querySelector(".light-rangeZ").setAttribute('value', themeDefaultSet[0].morningDefault.light_dir[2]);
+                document.getElementById("shMat01").setAttribute('value', themeDefaultSet[0].morningDefault.matsh);
+            break;  
+            }
+               case "sunset": {
+                gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"),...themeDefaultSet[1].sunsetDefault.ambRGB);
+                 const sunsetAmb = document.querySelectorAll(`[class*=sunset-amb"]`);
+                sunsetAmb.forEach( ele  => ele.setAttribute`value`, 0);
+                break;  
+            }
+               case "night": {
+                   gl.uniform1f(matShLoc02, themeDefaultSet[2].nightDefault.lampSh);
+                     document.getElementById("night-range01").setAttribute('value',themeDefaultSet[2].nightDefault.lampSh);
+            break;  
+            }
+        }
 
     }
 
@@ -1189,13 +1251,13 @@ function init() {
                 gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B);
                 return;
             }
+             
             gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), thema.value.fog.start);
             gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), 0);
             gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B);
 
         }
-        //Object.entries(thema.value.fog).forEach( ele => ele.start === 0 ? (gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), 0); 
-        //gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), thema.value.fog.end);) :
+       
         gl.uniform1f(gl.getUniformLocation(program1, "fogStart"), thema.value.fog.start);
         gl.uniform1f(gl.getUniformLocation(program1, "fogEnd"), thema.value.fog.end);
         gl.uniform3f(gl.getUniformLocation(program1, "fogColor"), thema.value.fog.color.R, thema.value.fog.color.G, thema.value.fog.color.B);
@@ -1263,8 +1325,8 @@ function init() {
 
                 gl.uniform3f(gl.getUniformLocation(program1, "srcDiff"), ...thema.value.srcDiff);
                 gl.uniform3f(gl.getUniformLocation(program1, "srcAmbi"), ...thema.value.srcAmbi);
-                //  gl.uniform1f(matShLoc1, 1);
-                gl.uniform1f(matShLoc02, 10);
+               
+                gl.uniform1f(matShLoc02,isNaN(thema.value.matsh) ? 10 : thema.value.matsh);
                 gl.uniform3fv(eyePosLoc02, flatten(thema.value.lampEyePos), 0);
 
 
@@ -1382,7 +1444,7 @@ function init() {
                 clearColor: [0.05, 0.05, 0.12, 1.0],
                 srcDiff: [1, 1, 1],
                 srcAmbi: [0.02, 0.02, 0.05],
-                matsh: curr_shMat_night,
+                matsh: curr_shMat_night, //undifined 주의
                 lampEyePos: vec3(0, 5, 0), //
                 fog: {
                     start: currStart,
@@ -1909,7 +1971,7 @@ function render() {
     //swing right
     worldMatrix = mat4();
 
-    worldMatrix = mult(worldMatrix, translate(0, 2, 0));
+worldMatrix = mult(worldMatrix, translate(0, 2, 0));
     worldMatrix = mult(worldMatrix, translate(-3.0, 3.2, -14));
     worldMatrix = mult(worldMatrix, rotateX(-currAngle));
     worldMatrix = mult(worldMatrix, translate(0, -2.0, 0));
