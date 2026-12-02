@@ -654,7 +654,7 @@
   }
 
   /*세이브 박스 레이아웃 및 하위 포함*/
-  .save-box {
+  .save-box{
       position: absolute;
       width: 15vw;
       height: 15vh;
@@ -690,5 +690,44 @@
               background-color: rgba(24, 24, 27, 0.85);
               border-radius: 10px;
           }
+        
       }
   }
+ .only-reset-box{
+     position: absolute;
+      width: 15vw;
+      height: 15vh;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      border: thick rgba(63, 63, 70, 0.6) solid;
+      background-color: rgba(24, 24, 27, 0.85);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 2vh 0;
+      visibility: hidden;
+ 
+     #reset-text-space{
+        text-align: center;
+     } 
+
+      .reset-btn-box{
+        text-align: center;
+         [class*="reset-btn"] {
+              color: white;
+              padding: 10px 15px 10px 15px;
+              border: thick rgba(63, 63, 70, 0.6) solid;
+              background-color: rgba(24, 24, 27, 0.85);
+              border-radius: 10px;
+          }
+      }
+    .curr-theme-space{
+       font-size: 0.6vw;
+       text-align: right;
+   
+    }
+      
+ }
